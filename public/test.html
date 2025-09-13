@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Monitor Harga — BTC & XAU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f1724;
+            --card: #0b1220;
+            --muted: #9aa4b2;
+            --accent: #06b6d4;
+            --success: #16a34a;
+            --danger: #ef4444
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Inter, system-ui, Arial, sans-serif;
+            margin: 0;
+            background: linear-gradient(180deg, #071028 0%, #071827 100%);
+            color: #e6eef6;
+            min-height: 100vh
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 32px auto;
+            padding: 20px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600
+        }
+
+        p.lead {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-top: 20px
+        }
+
+        .card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent);
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.03)
+        }
+
+        .symbol {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .symbol .logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-weight: 700
+        }
+
+        .symbol .title {
+            line-height: 1
+        }
+
+        .symbol .title small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .price {
+            margin-top: 12px;
+            font-size: 26px;
+            font-weight: 700
+        }
+
+        .change {
+            margin-top: 6px;
+            font-size: 13px
+        }
+
+        .meta {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: var(--muted);
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .small {
+            font-size: 12px;
+            padding: 6px 10px
+        }
+
+        footer {
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        @media (max-width:420px) {
+            .price {
+                font-size: 20px
+            }
+        }
+    </style>
+    <!-- Chart.js for small sparklines -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Monitor Harga — BTC &amp; XAU</h1>
+                <p class="lead">Memantau pergerakan harga Bitcoin (BTC) dan Emas (XAU) secara realtime — refresh
+                    otomatis setiap 30 detik.</p>
+            </div>
+            <div class="controls">
+                <button id="refreshBtn" class="btn small">Refresh sekarang</button>
+                <select id="fiat" class="btn small">
+                    <option value="usd">USD</option>
+                    <option value="idr">IDR</option>
+                    <option value="eur">EUR</option>
+                </select>
+            </div>
+        </header>
+
+        <main class="grid">
+            <section class="card" id="btcCard">
+                <div class="symbol">
+                    <div class="logo" style="background:linear-gradient(135deg,#f7931a33,#ffd16644);color:#ffb84d">฿
+                    </div>
+                    <div class="title"><strong>Bitcoin</strong><small>BTC · Cryptocurrency</small></div>
+                </div>
+                <div class="price" id="btcPrice">—</div>
+                <div class="change" id="btcChange">—</div>
+                <canvas id="btcSpark" height="60" style="width:100%;margin-top:10px"></canvas>
+                <div class="meta">
+                    <div id="btcTime">—</div>
+                    <div id="btcSource">—</div>
+                </div>
+            </section>
+
+            <section class="card" id="xauCard">
+                <div class="symbol">
+                    <div class="logo" style="background:linear-gradient(135deg,#ffd70033,#fff1a844);color:#ffd700">Au
+                    </div>
+                    <div class="title"><strong>Gold</strong><small>XAU · Per Troy Ounce</small></div>
+                </div>
+                <div class="price" id="xauPrice">—</div>
+                <div class="change" id="xauChange">—</div>
+                <canvas id="xauSpark" height="60" style="width:100%;margin-top:10px"></canvas>
+                <div class="meta">
+                    <div id="xauTime">—</div>
+                    <div id="xauSource">—</div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            Tips: Untuk emas (XAU) beberapa API memerlukan API key — idealnya jangan letakkan API key di kode
+            client-side, gunakan proxy server jika perlu.
+        </footer>
+    </div>
+
+    <script>
+        // ----- CONFIG -----
+        const REFRESH_INTERVAL_MS = 30000; // 30s
+        let fiat = 'usd';
+
+        // If you have a gold API that requires a key, put it here and set USE_PUBLIC_GOLD_API=false
+        const USE_PUBLIC_GOLD_API = true; // try free public gold endpoint (may be rate-limited)
+        const GOLD_API_KEY = ''; // optional: e.g. from Metals-API / GoldAPI (do not expose in production)
+
+        // ----- END CONFIG -----
+
+        // small helpers
+        const fmt = (n) => {
+            if (n === null || n === undefined) return '—';
+            if (Math.abs(n) >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+            return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        async function fetchBTC(symbol = 'bitcoin', vs = 'usd') {
+            // CoinGecko public API (no key) — free for modest use
+            try {
+                const url = `https://api.coingecko.com/api/v3/simple/price?ids=${symbol}&vs_currencies=${vs}&include_24hr_change=true`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('CG error');
+                const data = await res.json();
+                return { price: data[symbol][vs], change24h: data[symbol][vs + '_24h_change'], source: 'CoinGecko' };
+            } catch (e) {
+                console.error('fetchBTC', e);
+                return null;
+            }
+        }
+
+        async function fetchXAU(vs = 'usd') {
+            // Try a public free gold API first (some allow CORS), otherwise fallback to placeholder
+            try {
+                if (USE_PUBLIC_GOLD_API) {
+                    // gold-api.com provides a free CORS-enabled endpoint at /api/XAU
+                    // This site promises free usage but production apps should use a server-side API.
+                    const url = `https://www.gold-api.com/api/XAU/${vs}`; // public endpoint (may change)
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const data = await res.json();
+                        // expected shape: {symbol: 'XAU', price: 3643.9, unit: 'per troy ounce', timestamp: 1234567}
+                        return { price: data.price ?? data.value ?? null, change24h: data.chp ?? data.changePercent ?? null, source: 'Gold-API' };
+                    }
+                }
+
+                // Fallback: ask user to provide server-side proxy or API key for Metals-API / GoldAPI
+                if (GOLD_API_KEY) {
+                    // Example Metals-API endpoint (requires key): https://metals-api.com/api/latest?access_key=YOUR_KEY&symbols=XAU&base=USD
+                    const url = `https://api.metals-api.com/api/latest?access_key=${GOLD_API_KEY}&base=${vs.toUpperCase()}&symbols=XAU`;
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const data = await res.json();
+                        return { price: data.rates?.XAU ? 1 / data.rates.XAU : null, change24h: null, source: 'Metals-API' };
+                    }
+                }
+
+                return null;
+            } catch (e) {
+                console.error('fetchXAU', e);
+                return null;
+            }
+        }
+
+        // small sparkline builder
+        function buildSpark(canvas, arr) {
+            try {
+                if (canvas._chart) canvas._chart.destroy();
+                canvas._chart = new Chart(canvas.getContext('2d'), {
+                    type: 'line',
+                    data: { labels: arr.map((_, i) => i), datasets: [{ data: arr, fill: false, borderWidth: 1, tension: 0.3 }] },
+                    options: { plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } }, elements: { point: { radius: 0 } } }
+                });
+            } catch (e) { console.warn(e) }
+        }
+
+        let btcHistory = [], xauHistory = [];
+
+        async function refresh() {
+            document.getElementById('btcSource').innerText = 'loading...';
+            document.getElementById('xauSource').innerText = 'loading...';
+
+            const [btc, xau] = await Promise.all([fetchBTC('bitcoin', fiat), fetchXAU(fiat)]);
+
+            const now = new Date().toLocaleTimeString();
+
+            if (btc) {
+                document.getElementById('btcPrice').innerText = (fiat.toLowerCase() === 'idr') ? `Rp ${fmt(btc.price)}` : `${fmt(btc.price)} ${fiat.toUpperCase()}`;
+                const ch = btc.change24h ?? 0;
+                document.getElementById('btcChange').innerHTML = `${ch >= 0 ? '<span style="color:var(--success)">▲ ' : '<span style="color:var(--danger)">▼ '}${Math.abs(ch).toFixed(2)}% </span>`;
+                document.getElementById('btcTime').innerText = now;
+                document.getElementById('btcSource').innerText = btc.source;
+                btcHistory.push(btc.price);
+                if (btcHistory.length > 30) btcHistory.shift();
+                buildSpark(document.getElementById('btcSpark'), btcHistory);
+            } else {
+                document.getElementById('btcPrice').innerText = 'error';
+                document.getElementById('btcChange').innerText = '';
+            }
+
+            if (xau) {
+                document.getElementById('xauPrice').innerText = `${fmt(xau.price)} ${fiat.toUpperCase()} / oz`;
+                const ch = xau.change24h ?? 0;
+                document.getElementById('xauChange').innerHTML = `${ch >= 0 ? '<span style="color:var(--success)">▲ ' : '<span style="color:var(--danger)">▼ '}${Math.abs(ch).toFixed(2)}% </span>`;
+                document.getElementById('xauTime').innerText = now;
+                document.getElementById('xauSource').innerText = xau.source;
+                xauHistory.push(xau.price);
+                if (xauHistory.length > 30) xauHistory.shift();
+                buildSpark(document.getElementById('xauSpark'), xauHistory);
+            } else {
+                document.getElementById('xauPrice').innerText = 'error or API key required';
+                document.getElementById('xauChange').innerText = '';
+            }
+        }
+
+        // UI events
+        document.getElementById('refreshBtn').addEventListener('click', refresh);
+        document.getElementById('fiat').addEventListener('change', (e) => { fiat = e.target.value; refresh(); });
+
+        // initial run + interval
+        refresh();
+        setInterval(refresh, REFRESH_INTERVAL_MS);
+    </script>
+</body>
+
+</html>

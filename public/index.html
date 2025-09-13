@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>📊 Monitor Harga — Bitcoin (BTC)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="header-text">
+                <h1>📊 Monitor Harga — Bitcoin (BTC)</h1>
+                <p class="lead">Pantau harga Bitcoin realtime — update otomatis tiap 30 detik.</p>
+            </div>
+        </header>
+
+        <main class="grid">
+            <!-- BTC Only -->
+            <section class="card" id="btcCard">
+                <div class="symbol">
+                    <div class="logo btc">฿</div>
+                    <div class="title">
+                        <strong>Bitcoin</strong>
+                        <small>BTC · Cryptocurrency</small>
+                    </div>
+                </div>
+                <div class="price" id="btc-price">—</div>
+                <canvas id="btcChart" height="120"></canvas>
+                <div class="meta">
+                    <span id="btcTime">—</span>
+                    <span id="btcSource">—</span>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            Copyright &copy;
+            <script>document.write(new Date().getFullYear())</script>
+            <strong>Muhammad Nabil</strong>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
